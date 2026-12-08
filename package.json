@@ -12,6 +12,6 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
-    "basiclightbox": "5.0.4"
+    "glightbox": "^3.3.1"
   }
 }

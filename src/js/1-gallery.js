@@ -1,5 +1,6 @@
-import basicLightbox from 'basiclightbox';
-import 'basiclightbox/dist/basicLightbox.min.css';
+import GLightbox from "glightbox";
+import "glightbox/dist/css/glightbox.min.css";
+import "../css/styles.css";
 
 const images = [
   {
@@ -69,32 +70,22 @@ const images = [
 const gallery = document.querySelector(".gallery");
 
 const markup = images
-  .map(image => {
-    return `
-      <li class="gallery-item">
-        <a class="gallery-link" href="${image.original}">
-          <img
-            class="gallery-image"
-            src="${image.preview}"
-            data-source="${image.original}"
-            alt="${image.description}"
-          />
-        </a>
-      </li>
-    `;
-  })
+  .map(item => `
+    <li class="gallery-item">
+      <a class="gallery-link" href="${item.original}" data-description="${item.description}">
+        <img
+          class="gallery-image"
+          src="${item.preview}"
+          alt="${item.description}"
+        >
+      </a>
+    </li>
+  `)
   .join("");
 
 gallery.insertAdjacentHTML("beforeend", markup);
 
-gallery.addEventListener("click", event => {
-  const image = event.target;
-
-  if (!(image instanceof HTMLImageElement) || !image.dataset.source) {
-    return;
-  }
-
-  event.preventDefault();
-  const instance = basicLightbox.create(`<img src="${image.dataset.source}">`);
-  instance.show();
+GLightbox({
+  selector: ".gallery-link",
+  loop: true,
 });

@@ -1,46 +1,45 @@
-const storageKey = 'feedback-form-state';
-const form = document.querySelector('.feedback-form');
+
+const form = document.querySelector(".feedback-form");
+const storageKey = "feedback-form-state";
+const formState = { email: "", message: "" };
 const { email, message } = form.elements;
 
-function readDraft() {
-  try {
-    const savedDraft = JSON.parse(localStorage.getItem(storageKey));
+const savedState = localStorage.getItem(storageKey);
 
-    return {
-      email: typeof savedDraft?.email === 'string' ? savedDraft.email : '',
-      message:
-        typeof savedDraft?.message === 'string' ? savedDraft.message : '',
-    };
+if (savedState !== null) {
+  try {
+    const draft = JSON.parse(savedState);
+    formState.email = typeof draft?.email === "string" ? draft.email.trim() : "";
+    formState.message = typeof draft?.message === "string" ? draft.message.trim() : "";
   } catch {
-    return { email: '', message: '' };
+    localStorage.removeItem(storageKey);
   }
 }
 
-function readForm() {
-  return {
-    email: email.value.trim(),
-    message: message.value.trim(),
-  };
-}
+email.value = formState.email;
+message.value = formState.message;
 
-const draft = readDraft();
-email.value = draft.email;
-message.value = draft.message;
+form.addEventListener("input", ({ target }) => {
+  if (target !== email && target !== message) return;
 
-form.addEventListener('input', () => {
-  localStorage.setItem(storageKey, JSON.stringify(readForm()));
+  formState[target.name] = target.value.trim();
+  localStorage.setItem(storageKey, JSON.stringify(formState));
 });
 
-form.addEventListener('submit', event => {
+form.addEventListener("submit", event => {
   event.preventDefault();
-  const formData = readForm();
 
-  if (!formData.email || !formData.message) {
-    alert('Fill please all fields');
+  formState.email = email.value.trim();
+  formState.message = message.value.trim();
+
+  if (!formState.email || !formState.message) {
+    alert("Fill please all fields");
     return;
   }
 
-  console.log(formData);
+  console.log({ ...formState });
   localStorage.removeItem(storageKey);
+  formState.email = "";
+  formState.message = "";
   form.reset();
 });
